@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>反反的小世界</title>
+    <meta name="description" content="反反的小世界 — 存放编程资料、顺手工具与个人碎碎念的地方。">
+    <meta name="theme-color" content="#000000">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="反反的小世界">
+    <meta property="og:description" content="反反的小世界 — 存放编程资料、顺手工具与个人碎碎念的地方。">
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <!-- 网站状态开关：1=正常主页，2=网站维护，3=备案审核 -->
+    <script>var SITE_STATUS = 1;</script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+            background-color: #000;
+            color: #fff;
+        }
+
+        /* 全屏背景图：原始高清图，加载完成后淡入，避免首屏黑闪 */
+        .bg-image {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url('bg.jpg') center / cover no-repeat;
+            z-index: 0;
+            opacity: 0;
+            transition: opacity 0.9s ease;
+        }
+
+        .bg-image.ready {
+            opacity: 1;
+        }
+
+        /* 轻微遮罩，保证白色文字清晰可读；调淡以凸显高清背景 */
+        .bg-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.28);
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        footer {
+            z-index: 2;
+        }
+
+        .hero {
+            position: relative;
+            z-index: 2;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            text-align: center;
+            padding: 20px;
+            overflow: hidden;
+        }
+
+        .title {
+            font-size: clamp(48px, 10vw, 80px);
+            font-weight: 700;
+            letter-spacing: 4px;
+            margin-bottom: clamp(30px, 5vh, 50px);
+            color: #fff;
+            text-shadow: 0 2px 12px rgba(0,0,0,0.5);
+            animation: riseIn 0.7s ease 0.15s both;
+        }
+
+        .title-small {
+            font-size: clamp(28px, 5vw, 40px);
+            font-weight: 700;
+            letter-spacing: 3px;
+            margin-bottom: 30px;
+            color: #fff;
+        }
+
+        .about-text {
+            font-size: clamp(14px, 2vw, 18px);
+            line-height: 1.8;
+            max-width: 90%;
+            color: rgba(255, 255, 255, 0.85);
+            padding: 0 20px;
+        }
+
+        .status-box {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .nav {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+            justify-content: center;
+            animation: riseIn 0.7s ease 0.3s both;
+        }
+
+        .nav-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 11px 26px;
+            font-size: 15px;
+            font-weight: 500;
+            color: #fff;
+            text-decoration: none;
+            border: 1.5px solid rgba(255, 255, 255, 0.85);
+            border-radius: 10px;
+            background-color: rgba(0, 0, 0, 0.45);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+            transition: all 0.25s ease;
+            cursor: pointer;
+        }
+
+        .nav-btn svg {
+            width: 16px;
+            height: 16px;
+            flex: none;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 1.8;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        .nav-btn:hover {
+            border-color: #fff;
+            background-color: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
+        }
+
+        .nav-btn:active {
+            transform: translateY(0) scale(0.97);
+        }
+
+        /* 弹窗样式 */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 9999;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            /* 虚化整页背景：既通透，又不会让主页按钮透进弹窗框内 */
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            animation: overlayIn 0.2s ease both;
+        }
+
+        .modal-content {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(18, 18, 22, 0.55);
+            backdrop-filter: blur(24px) saturate(1.2);
+            -webkit-backdrop-filter: blur(24px) saturate(1.2);
+            padding: 30px;
+            border-radius: 12px;
+            text-align: center;
+            min-width: 280px;
+            max-width: 90vw;
+            max-height: 80vh;
+            overflow-y: auto;
+            border: 1px solid rgba(255, 255, 255, 0.28);
+            box-shadow: 0 12px 48px rgba(0, 0, 0, 0.5);
+            animation: popIn 0.24s cubic-bezier(0.2, 0.8, 0.3, 1) both;
+        }
+
+        .modal-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: #fff;
+        }
+
+        .modal-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        /* 工具弹窗为奇数项时，最后一项居中，避免 2+1 布局右下空缺 */
+        @media (min-width: 481px) {
+            #toolModal .modal-grid .modal-btn:nth-child(odd):last-child {
+                grid-column: 1 / -1;
+                justify-self: center;
+                width: calc((100% - 12px) / 2);
+            }
+        }
+
+        .modal-btn {
+            display: inline-block;
+            padding: 12px 20px;
+            font-size: 14px;
+            color: #fff;
+            text-decoration: none;
+            border: 2px solid rgba(255, 255, 255, 0.5);
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            transition: all 0.25s ease;
+            cursor: pointer;
+        }
+
+        .modal-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            border-color: rgba(255, 255, 255, 0.8);
+        }
+
+        .close-modal {
+            position: absolute;
+            right: 15px;
+            top: 10px;
+            font-size: 28px;
+            font-weight: bold;
+            color: #888;
+            cursor: pointer;
+        }
+
+        .close-modal:hover {
+            color: #fff;
+        }
+
+        @media (max-width: 480px) {
+            /* 移动端按钮排成整齐的 2x2 等宽网格 */
+            .nav {
+                display: grid;
+                grid-template-columns: repeat(2, auto);
+                gap: 10px;
+                justify-content: center;
+            }
+
+            .nav-btn {
+                min-width: 132px;
+                padding: 10px 8px;
+                font-size: 14px;
+            }
+
+            .modal-content {
+                min-width: 260px;
+                padding: 20px;
+                max-width: 95vw;
+            }
+
+            .modal-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* 克制的入场动效：只做淡入与轻微位移 */
+        @keyframes riseIn {
+            from { opacity: 0; transform: translateY(12px); }
+            to   { opacity: 1; transform: none; }
+        }
+
+        @keyframes overlayIn {
+            from { opacity: 0; }
+            to   { opacity: 1; }
+        }
+
+        @keyframes popIn {
+            from { opacity: 0; transform: translate(-50%, -50%) scale(0.94); }
+            to   { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+        }
+
+        /* 尊重系统「减少动态效果」偏好 */
+        @media (prefers-reduced-motion: reduce) {
+            .bg-image, .bg-image.ready { opacity: 1; transition: none; }
+            .title, .nav, .modal, .modal-content { animation: none; }
+        }
+    </style>
+    <noscript>
+        <style>
+            .bg-image { opacity: 1 !important; }
+            .title, .nav { animation: none !important; opacity: 1 !important; transform: none !important; }
+        </style>
+    </noscript>
+</head>
+<body>
+    <!-- 全屏背景图 -->
+    <div class="bg-image"></div>
+    <div class="bg-overlay"></div>
+
+    <main class="hero">
+        <!-- 状态1：正常主页 -->
+        <div id="status-normal" class="status-box">
+            <h1 class="title">反反</h1>
+
+            <nav class="nav">
+                <a href="https://1665576.share.123pan.cn/123pan/QajA-J9rIh" class="nav-btn" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg>网盘</a>
+                <button type="button" class="nav-btn" onclick="showModal('toolModal')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg>工具</button>
+                <button type="button" class="nav-btn" onclick="showModal('linksModal')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>友链</button>
+                <button type="button" class="nav-btn" onclick="showModal('callMeModal')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Call Me</button>
+            </nav>
+        </div>
+
+        <!-- 状态2：维护页面 -->
+        <div id="status-maintenance" class="status-box" style="display:none;">
+            <p class="title-small">网站正在维护</p>
+            <p style="font-size: 18px; color: rgba(255, 255, 255, 0.8);">请耐心等待</p>
+        </div>
+
+        <!-- 状态3：关于页面 -->
+        <div id="status-about" class="status-box" style="display:none;">
+            <p class="title-small">我的关于编程的资料储存</p>
+            <p class="about-text">本网站是个人网站，主要内容是放置一些关于编程方面的资料，包括技术难点和解决方案，比如易语言方面的资料，用于后期方便自己查看和回顾。</p>
+        </div>
+    </main>
+
+    <!-- 工具弹窗 -->
+    <div id="toolModal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" role="button" tabindex="0" aria-label="关闭" onclick="closeModal('toolModal')">&times;</span>
+            <div class="modal-title">常用工具</div>
+            <div class="modal-grid">
+                <a href="https://next.ffoo.top/next" class="modal-btn" target="_blank" rel="noopener noreferrer">Next代理</a>
+                <a href="https://jz.ffoo.top" class="modal-btn" target="_blank" rel="noopener noreferrer">货运记账</a>
+                <a href="https://zd.ffoo.top" class="modal-btn" target="_blank" rel="noopener noreferrer">账单修改</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- 友链弹窗 -->
+    <div id="linksModal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" role="button" tabindex="0" aria-label="关闭" onclick="closeModal('linksModal')">&times;</span>
+            <div class="modal-title">友情链接</div>
+            <p style="font-size: 13px; color: rgba(255,255,255,0.6); margin-bottom: 12px;">欢迎交换友链，请发送至 <a href="mailto:2660238308@qq.com" style="color: #4da6ff; text-decoration: none;">2660238308@qq.com</a></p>
+            <div class="modal-grid">
+                <a href="https://www.winapps.cc" class="modal-btn" target="_blank" rel="noopener noreferrer">共享资源站点</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Call Me 弹窗 -->
+    <div id="callMeModal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" role="button" tabindex="0" aria-label="关闭" onclick="closeModal('callMeModal')">&times;</span>
+            <div class="modal-title">联系方式</div>
+            <div class="modal-grid">
+                <button type="button" class="modal-btn" onclick="showModal('qqModal')">QQ</button>
+                <button type="button" class="modal-btn" onclick="showModal('emailModal')">邮箱</button>
+                <a href="https://github.com/LIF1FFF" class="modal-btn" target="_blank" rel="noopener noreferrer">GitHub</a>
+                <button type="button" class="modal-btn" onclick="showModal('zanShangModal')">赞赏</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- QQ 弹窗 -->
+    <div id="qqModal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" role="button" tabindex="0" aria-label="关闭" onclick="closeModal('qqModal')">&times;</span>
+            <div class="modal-title">QQ</div>
+            <img src="qq.jpg" alt="QQ二维码" width="200" height="200" loading="lazy" decoding="async" style="width: 200px; height: 200px; border-radius: 15px; margin-bottom: 15px;">
+            <p style="font-size: 24px; font-weight: bold; margin-bottom: 15px;">2660238308</p>
+            <button type="button" class="modal-btn" onclick="copyText('2660238308')">复制QQ号</button>
+        </div>
+    </div>
+
+    <!-- 邮箱弹窗 -->
+    <div id="emailModal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" role="button" tabindex="0" aria-label="关闭" onclick="closeModal('emailModal')">&times;</span>
+            <div class="modal-title">邮箱</div>
+            <p style="font-size: 16px; margin-bottom: 20px;">2660238308@qq.com</p>
+            <button type="button" class="modal-btn" onclick="copyText('2660238308@qq.com')">复制邮箱</button>
+        </div>
+    </div>
+
+    <!-- 赞赏弹窗 -->
+    <div id="zanShangModal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" role="button" tabindex="0" aria-label="关闭" onclick="closeModal('zanShangModal')">&times;</span>
+            <div class="modal-title">赞赏</div>
+            <img src="zs.jpg" alt="赞赏码" width="200" height="200" loading="lazy" decoding="async" style="width: 200px; height: 200px; border-radius: 15px; margin-bottom: 15px;">
+        </div>
+    </div>
+
+    <script>
+        // ========== 禁止调试/查看源码（仅保留快捷键与右键屏蔽）==========
+        // 说明：已移除原先每 500ms 执行 debugger 的定时器与「检测到 DevTools 就清空页面」逻辑。
+        // 前者持续占用主线程、打开调试器会造成反复断点卡顿；后者会误伤正常访客并破坏页面。
+        (function() {
+            document.addEventListener('keydown', function(e) {
+                var k = (e.key || '').toLowerCase();
+                // F12
+                if (e.key === 'F12') { e.preventDefault(); return false; }
+                // Ctrl+Shift+I / J / C
+                if (e.ctrlKey && e.shiftKey && ['i', 'j', 'c'].indexOf(k) !== -1) {
+                    e.preventDefault(); return false;
+                }
+                // Ctrl+U 查看源码、Ctrl+S 保存
+                if (e.ctrlKey && ['u', 's'].indexOf(k) !== -1) {
+                    e.preventDefault(); return false;
+                }
+            });
+
+            // 禁止右键菜单
+            document.addEventListener('contextmenu', function(e) {
+                e.preventDefault();
+                return false;
+            });
+        })();
+
+        // 根据状态显示对应内容
+        function applyStatus() {
+            var normal = document.getElementById('status-normal');
+            var maintenance = document.getElementById('status-maintenance');
+            var about = document.getElementById('status-about');
+
+            if (normal) normal.style.display = 'none';
+            if (maintenance) maintenance.style.display = 'none';
+            if (about) about.style.display = 'none';
+
+            if (SITE_STATUS === 2) {
+                if (maintenance) maintenance.style.display = 'flex';
+            } else if (SITE_STATUS === 3) {
+                if (about) about.style.display = 'flex';
+            } else {
+                if (normal) normal.style.display = 'flex';
+            }
+        }
+        applyStatus();
+
+        // 背景图（5.29MB）加载完成后淡入，消除首屏黑闪
+        (function () {
+            var bg = document.querySelector('.bg-image');
+            if (!bg) return;
+            var show = function () { bg.classList.add('ready'); };
+            var img = new Image();
+            img.onload = show;
+            img.onerror = show;      // 加载失败也显示，避免整页全黑
+            img.src = 'bg.jpg';
+            if (img.complete) show();
+            setTimeout(show, 3000); // 兜底
+        })();
+
+        function showModal(id) {
+            // 打开新弹窗前收起其他弹窗：避免两层遮罩叠加、内容互相透出
+            var parent = null;
+            document.querySelectorAll('.modal').forEach(function (m) {
+                if (m.id !== id && getComputedStyle(m).display !== 'none') parent = m.id;
+                if (m.id !== id) m.style.display = 'none';
+            });
+            var target = document.getElementById(id);
+            target._parentModal = parent;   // 记住来源，关闭时返回上一级
+            target.style.display = 'block';
+        }
+
+        // ESC 一键关闭所有弹窗
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape') {
+                document.querySelectorAll('.modal').forEach(function (m) {
+                    m.style.display = 'none';
+                    m._parentModal = null;
+                });
+            }
+        });
+
+        // 弹窗无障碍语义：role / aria-modal / 关联标题
+        document.querySelectorAll('.modal').forEach(function (m) {
+            m.setAttribute('role', 'dialog');
+            m.setAttribute('aria-modal', 'true');
+            var t = m.querySelector('.modal-title');
+            if (t) {
+                t.id = t.id || (m.id + '-title');
+                m.setAttribute('aria-labelledby', t.id);
+            }
+        });
+
+        // 关闭按钮支持键盘（Enter / 空格）
+        document.querySelectorAll('.close-modal').forEach(function (btn) {
+            btn.addEventListener('keydown', function (e) {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    closeModal(btn.closest('.modal').id);
+                }
+            });
+        });
+
+        function closeModal(id) {
+            var m = document.getElementById(id);
+            m.style.display = 'none';
+            var pid = m._parentModal;
+            m._parentModal = null;
+            if (pid) {
+                var pm = document.getElementById(pid);
+                if (pm) pm.style.display = 'block';   // 返回上一级菜单
+            }
+        }
+
+        // 点击弹窗外部关闭
+        document.querySelectorAll('.modal').forEach(function(modal) {
+            modal.addEventListener('click', function(e) {
+                if (e.target === modal) {
+                    closeModal(modal.id);
+                }
+            });
+        });
+
+        // 复制文本
+        function copyText(text) {
+            navigator.clipboard.writeText(text).then(function() {
+                alert('已复制: ' + text);
+            }).catch(function() {
+                var ta = document.createElement('textarea');
+                ta.value = text;
+                document.body.appendChild(ta);
+                ta.select();
+                document.execCommand('copy');
+                document.body.removeChild(ta);
+                alert('已复制: ' + text);
+            });
+        }
+
+    </script>
+
+    <!-- 底部版权和备案 -->
+    <footer style="position: fixed; bottom: 0; left: 0; right: 0; text-align: center; color: rgba(255, 255, 255, 0.66); font-size: 11px; line-height: 1.5; padding: 9px 12px;">
+        <p style="margin: 0;">
+            <span id="runtime" style="font-size: 11px; color: rgba(255, 255, 255, 0.66); font-variant-numeric: tabular-nums; letter-spacing: 0.3px;"></span><br>
+            &copy; 2026 FFF. All Rights Reserved.
+        </p>
+    </footer>
+
+    <script>
+        // 网站运行时长计时
+        function showRuntime() {
+            const startTime = new Date(2020, 11, 1);
+            const now = new Date();
+            const diff = now - startTime;
+            
+            const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+
+            document.getElementById('runtime').textContent = '网站已运行 ' + days + ' 天 ' + hours + ' 小时 ' + minutes + ' 分钟 ' + seconds + ' 秒';
+        }
+        
+        showRuntime();
+        setInterval(showRuntime, 1000);
+    </script>
+<script>
+var _hmt = _hmt || [];
+(function() {
+var hm = document.createElement("script");
+hm.src = "https://hm.baidu.com/hm.js?4af40d928ed1b6aac047a45285b5b0ce";
+var s = document.getElementsByTagName("script")[0];
+s.parentNode.insertBefore(hm, s);
+})();
+</script>
+</body>
+</html>
