@@ -255,18 +255,19 @@
         }
 
         @media (max-width: 480px) {
-            /* 移动端按钮排成整齐的 2x2 等宽网格 */
+            /* 移动端保持两排结构：第一排 3 个、第二排 2 个 */
             .nav {
-                display: grid;
-                grid-template-columns: repeat(2, auto);
                 gap: 10px;
-                justify-content: center;
+            }
+
+            .nav-row {
+                gap: 8px;
             }
 
             .nav-btn {
-                min-width: 132px;
-                padding: 10px 8px;
-                font-size: 14px;
+                min-width: 100px;
+                padding: 9px 8px;
+                font-size: 13px;
             }
 
             .modal-content {
