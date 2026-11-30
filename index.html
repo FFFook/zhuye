@@ -21,11 +21,17 @@
 
         html, body {
             width: 100%;
-            height: 100%;
-            overflow: hidden;
+            min-height: 100%;
+            overflow-x: hidden;
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
             background-color: #000;
             color: #fff;
+        }
+
+        body {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
         }
 
         /* 全屏背景图：原始高清图，加载完成后淡入，避免首屏黑闪 */
@@ -52,7 +58,7 @@
             left: 0;
             width: 100%;
             height: 100%;
-            background: rgba(0, 0, 0, 0.28);
+            background: rgba(0, 0, 0, 0.62);
             z-index: 1;
             pointer-events: none;
         }
@@ -65,20 +71,22 @@
             position: relative;
             z-index: 2;
             display: flex;
-            flex-direction: column;
-            align-items: center;
             justify-content: center;
-            height: 100%;
+            padding: 40vh 20px 0;
             text-align: center;
-            padding: 20px;
-            overflow: hidden;
+            overflow: visible;
         }
 
+        /* 标题固定在左上角 */
         .title {
-            font-size: clamp(48px, 10vw, 80px);
+            position: fixed;
+            top: 22px;
+            left: 32px;
+            z-index: 3;
+            font-size: clamp(20px, 2.4vw, 28px);
             font-weight: 700;
-            letter-spacing: 4px;
-            margin-bottom: clamp(30px, 5vh, 50px);
+            letter-spacing: 2px;
+            margin-bottom: 0;
             color: #fff;
             text-shadow: 0 2px 12px rgba(0,0,0,0.5);
             animation: riseIn 0.7s ease 0.15s both;
@@ -107,17 +115,26 @@
             justify-content: center;
         }
 
+        /* 维护 / 关于状态仍占据整屏居中 */
+        #status-maintenance, #status-about {
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: calc(100vh - 70px);
+            text-align: center;
+        }
+
         .nav {
             display: flex;
             flex-direction: column;
-            gap: 16px;
+            gap: 14px;
             align-items: center;
             animation: riseIn 0.7s ease 0.3s both;
         }
 
         .nav-row {
             display: flex;
-            gap: 16px;
+            gap: 14px;
             flex-wrap: wrap;
             justify-content: center;
         }
@@ -134,7 +151,7 @@
             text-decoration: none;
             border: 1.5px solid rgba(255, 255, 255, 0.85);
             border-radius: 10px;
-            background-color: rgba(0, 0, 0, 0.45);
+            background-color: rgba(0, 0, 0, 0.85);
             backdrop-filter: blur(8px);
             -webkit-backdrop-filter: blur(8px);
             box-shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
@@ -185,7 +202,7 @@
             top: 50%;
             left: 50%;
             transform: translate(-50%, -50%);
-            background: rgba(18, 18, 22, 0.55);
+            background: rgba(18, 18, 22, 0.94);
             backdrop-filter: blur(24px) saturate(1.2);
             -webkit-backdrop-filter: blur(24px) saturate(1.2);
             padding: 30px;
@@ -254,8 +271,142 @@
             color: #fff;
         }
 
+        /* 首屏下方的合作 / 作品区块 */
+        .section-cooperate {
+            position: relative;
+            z-index: 2;
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            max-width: 880px;
+            margin: auto auto 0;
+            padding: 26px 20px 24px;
+            text-align: left;
+        }
+
+        .coop-heading {
+            font-size: clamp(21px, 2.6vw, 27px);
+            font-weight: 700;
+            letter-spacing: 2px;
+            margin-bottom: 4px;
+        }
+
+        .coop-intro {
+            font-size: 13px;
+            line-height: 1.5;
+            color: rgba(255, 255, 255, 0.95);
+            margin-bottom: 12px;
+        }
+
+        .coop-block {
+            display: flex;
+            flex-direction: column;
+            flex: none;
+        }
+
+        .coop-block-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 9px;
+        }
+
+        .coop-block-title::before {
+            content: '';
+            width: 4px;
+            height: 18px;
+            border-radius: 2px;
+            background: rgba(255, 255, 255, 0.85);
+        }
+
+        .coop-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        .coop-card {
+            display: block;
+            padding: 14px 18px;
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.2);
+            transition: background 0.25s ease, transform 0.25s ease, border-color 0.25s ease;
+        }
+
+        a.coop-card {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        .coop-card:hover {
+            background: rgba(255, 255, 255, 0.3);
+            border-color: rgba(255, 255, 255, 0.8);
+            transform: translateY(-2px);
+        }
+
+        .coop-card h3 {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 3px;
+        }
+
+        .coop-card p {
+            font-size: 12px;
+            line-height: 1.5;
+            color: rgba(255, 255, 255, 0.95);
+            margin-bottom: 6px;
+        }
+
+        .coop-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px;
+        }
+
+        .coop-tag {
+            font-size: 10px;
+            padding: 1px 6px;
+            border-radius: 999px;
+            color: rgba(255, 255, 255, 0.95);
+            border: 1px solid rgba(255, 255, 255, 0.55);
+        }
+
+        .coop-footer {
+            margin-top: 14px;
+            padding-top: 10px;
+            border-top: 1px solid rgba(255, 255, 255, 0.15);
+            text-align: center;
+        }
+
+        .coop-footer p {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.95);
+            margin-bottom: 7px;
+        }
+
+        @media (max-width: 768px) {
+            html, body {
+                height: auto;
+                min-height: 100%;
+                overflow-x: hidden;
+                overflow-y: auto;
+            }
+
+            .title {
+                position: static;
+                font-size: clamp(22px, 5vw, 30px);
+                margin-bottom: 24px;
+            }
+
+            .section-cooperate {
+                padding: 24px 16px 24px;
+            }
+        }
+
         @media (max-width: 480px) {
-            /* 移动端保持两排结构：第一排 3 个、第二排 2 个 */
             .nav {
                 gap: 10px;
             }
@@ -277,6 +428,14 @@
             }
 
             .modal-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .section-cooperate {
+                padding: 44px 18px 24px;
+            }
+
+            .coop-grid {
                 grid-template-columns: 1fr;
             }
         }
@@ -318,7 +477,7 @@
     <main class="hero">
         <!-- 状态1：正常主页 -->
         <div id="status-normal" class="status-box">
-            <h1 class="title">反反</h1>
+            <h1 class="title">反反的小世界</h1>
 
             <nav class="nav">
                 <div class="nav-row">
@@ -394,6 +553,15 @@
         </div>
     </div>
 
+    <!-- 按钮下方的合作区块 -->
+    <section id="cooperationSection" class="section-cooperate">
+        <div class="coop-block">
+            <h3 class="coop-block-title">合作</h3>
+            <div class="coop-grid" id="coopServiceGrid"></div>
+        </div>
+
+    </section>
+
     <script>
         // ========== 禁止调试/查看源码（仅保留快捷键与右键屏蔽）==========
         // 说明：已移除原先每 500ms 执行 debugger 的定时器与「检测到 DevTools 就清空页面」逻辑。
@@ -425,10 +593,12 @@
             var normal = document.getElementById('status-normal');
             var maintenance = document.getElementById('status-maintenance');
             var about = document.getElementById('status-about');
+            var coopSection = document.getElementById('cooperationSection');
 
             if (normal) normal.style.display = 'none';
             if (maintenance) maintenance.style.display = 'none';
             if (about) about.style.display = 'none';
+            if (coopSection) coopSection.style.display = 'none';
 
             if (SITE_STATUS === 2) {
                 if (maintenance) maintenance.style.display = 'flex';
@@ -436,6 +606,7 @@
                 if (about) about.style.display = 'flex';
             } else {
                 if (normal) normal.style.display = 'flex';
+                if (coopSection) coopSection.style.display = 'flex';
             }
         }
         applyStatus();
@@ -531,10 +702,39 @@
             });
         }
 
+        // ========== 合作内容：以后只改这里 ==========
+        // title 标题、desc 描述、tags 标签、url 可选（填了卡片才可点击跳转）
+        var coopData = {
+            services: [
+                { title: '网站开发', desc: '个人主页 企业展示站 落地页 从设计到上线一条龙', tags: ['HTML/CSS', 'JS', '前端'] },
+                { title: '静态 动态博客搭建', desc: '静态与动态博客搭建 部署和调试 帮你把博客跑起来', tags: ['博客搭建', '部署'] },
+                { title: '网页美化 改版', desc: '老站改版 移动端适配 交互与视觉效果调整', tags: ['UI调整', '响应式'] },
+                { title: '网络代理搭建', desc: '网络代理环境搭建与配置 让你尽情探索互联网', tags: ['网络代理', '搭建'] }
+            ]
+        };
+
+        function renderCoopCards(list, containerId) {
+            var box = document.getElementById(containerId);
+            if (!box) return;
+            box.innerHTML = list.map(function (item) {
+                var tags = (item.tags || []).map(function (t) {
+                    return '<span class="coop-tag">' + t + '</span>';
+                }).join('');
+                var inner = '<h3>' + item.title + '</h3><p>' + item.desc + '</p>' +
+                    (tags ? '<div class="coop-tags">' + tags + '</div>' : '');
+                if (item.url) {
+                    return '<a class="coop-card" href="' + item.url + '" target="_blank" rel="noopener noreferrer">' + inner + '</a>';
+                }
+                return '<div class="coop-card">' + inner + '</div>';
+            }).join('');
+        }
+
+        renderCoopCards(coopData.services, 'coopServiceGrid');
+
     </script>
 
     <!-- 底部版权和备案 -->
-    <footer style="position: fixed; bottom: 0; left: 0; right: 0; text-align: center; color: rgba(255, 255, 255, 0.66); font-size: 11px; line-height: 1.5; padding: 9px 12px;">
+    <footer style="position: relative; z-index: 2; text-align: center; color: rgba(255, 255, 255, 0.66); font-size: 11px; line-height: 1.5; padding: 9px 12px;">
         <p style="margin: 0;">
             <span id="runtime" style="font-size: 11px; color: rgba(255, 255, 255, 0.66); font-variant-numeric: tabular-nums; letter-spacing: 0.3px;"></span><br>
             &copy; 2026 FFF. All Rights Reserved.
