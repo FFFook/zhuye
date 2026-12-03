@@ -254,8 +254,8 @@
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            gap: 8px;
-            padding: 16px 20px;
+            gap: 6px;
+            padding: 8px 12px;
         }
 
         .contact-btn svg {
@@ -277,13 +277,12 @@
             font-size: 13px;
         }
 
-        /* 三个图标为奇数项时，最后一项居中 */
-        @media (min-width: 481px) {
-            #callMeModal .modal-grid .contact-btn:nth-child(odd):last-child {
-                grid-column: 1 / -1;
-                justify-self: center;
-                width: calc((100% - 12px) / 2);
-            }
+        /* Call Me 三个按钮横排一行 */
+        #callMeModal .modal-grid {
+            display: flex;
+            flex-wrap: nowrap;
+            justify-content: center;
+            gap: 10px;
         }
 
         .close-modal {
